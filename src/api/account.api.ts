@@ -36,12 +36,7 @@ export async function resetWallet(): Promise<AccountResponse> {
   return data;
 }
 
-export async function configurePin(pin: string): Promise<{ pinConfigured: boolean }> {
-  const { data } = await apiClient.put<{ pinConfigured: boolean }>('/account/pin', { pin });
-  return data;
-}
-
-export async function updateDisplayName(displayName: string): Promise<{ displayName: string | null }> {
-  const { data } = await apiClient.put<{ displayName: string | null }>('/account/display-name', { displayName });
+export async function updateAccountName(accountName: string): Promise<{ accountName: string | null }> {
+  const { data } = await apiClient.patch<{ accountName: string | null }>('/account/name', { accountName });
   return data;
 }

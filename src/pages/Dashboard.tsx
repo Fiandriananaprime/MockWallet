@@ -1,9 +1,7 @@
 import { Link, useOutletContext } from 'react-router-dom';
 import BalanceCard from '@/components/wallet/BalanceCard';
 import TransactionTable from '@/components/wallet/TransactionTable';
-import PendingPayments from '@/components/wallet/PendingPayments';
 import DisplayNameCard from '@/components/wallet/DisplayNameCard';
-import PinSetupCard from '@/components/wallet/PinSetupCard';
 import { useAccount } from '@/hook/useAccount';
 
 interface ShellContext {
@@ -23,10 +21,7 @@ export default function Dashboard() {
       </div>
 
       <BalanceCard onTopUp={openTopUp} onReset={openReset} />
-      {account && <DisplayNameCard currentName={account.displayName} />}
-
-      {account && !account.pinConfigured && <PinSetupCard />}
-      {account && <PendingPayments provider={account.provider} />}
+      {account && <DisplayNameCard currentName={account.accountName} />}
 
       <section>
         <div className="mb-3 flex items-center justify-between">

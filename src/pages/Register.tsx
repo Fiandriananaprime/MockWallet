@@ -24,11 +24,9 @@ const PROVIDERS: Provider[] = ['MVOLA', 'ORANGE_MONEY'];
 export default function Register() {
   const navigate = useNavigate();
   const [provider, setProvider] = useState<Provider>('MVOLA');
-  const [displayName, setDisplayName] = useState('');
+  const [accountName, setAccountName] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [pin, setPin] = useState('');
-  const [confirmPin, setConfirmPin] = useState('');
   const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -43,6 +41,14 @@ export default function Register() {
       setError('Enter the account name');
       return;
     }
+    if (accountName.trim().length > 120) {
+      setError('Account name must contain at most 120 characters');
+      return;
+    }
+    if (accountName.trim().length > 120) {
+      setError('Account name must contain at most 120 characters');
+      return;
+    }
     if (!password) {
       setError('Enter a password');
       return;
@@ -55,19 +61,9 @@ export default function Register() {
       setError('Passwords do not match');
       return;
     }
-    if (!/^\d{4}$/.test(pin)) {
-      setError('Your payment PIN must contain exactly 4 digits');
-      return;
-    }
-    if (pin !== confirmPin) {
-      setError('Payment PINs do not match');
-      return;
-    }
     setLoading(true);
     try {
-      const res = await register({ provider, password, pin, confirmPin, displayName });
-      // The backend may return a generated password — we deliberately ignore
-      // it and never display or persist it.
+      const res = await register({ provider, accountName: accountName.trim(), password });
       setCreated(res);
     } catch (err) {
       setError(toApiError(err).message);
@@ -145,7 +141,7 @@ export default function Register() {
   return (
     <AuthShell
       title="Create your wallet"
-      subtitle="Choose a provider, set your password and create a 4-digit payment PIN."
+      subtitle="Choose a provider, set your password and create your wallet."
     >
       <Card>
         <form onSubmit={submit}>
@@ -167,14 +163,15 @@ export default function Register() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="display-name">Wallet name (optional)</Label>
+              <Label htmlFor="account-name">Account name</Label>
               <Input
-                id="display-name"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value.slice(0, 80))}
-                maxLength={80}
+                id="account-name"
+                value={accountName}
+                onChange={(e) => setAccountName(e.target.value.slice(0, 120))}
+                maxLength={120}
                 autoComplete="nickname"
                 placeholder="For example, NovaMarket"
+                required
               />
               <p className="text-xs text-muted-foreground">This name is shown to people paying this wallet.</p>
             </div>
@@ -214,37 +211,6 @@ export default function Register() {
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="payment-pin">Payment PIN</Label>
-              <Input
-                id="payment-pin"
-                type="password"
-                inputMode="numeric"
-                autoComplete="new-password"
-                pattern="[0-9]{4}"
-                maxLength={4}
-                value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                placeholder="4 digits"
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="confirm-pin">Confirm payment PIN</Label>
-              <Input
-                id="confirm-pin"
-                type="password"
-                inputMode="numeric"
-                autoComplete="new-password"
-                pattern="[0-9]{4}"
-                maxLength={4}
-                value={confirmPin}
-                onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                placeholder="Repeat your 4-digit PIN"
-                required
-              />
-            </div>
 
             {error && <p className="text-sm text-destructive">{error}</p>}
 
